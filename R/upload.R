@@ -95,8 +95,14 @@ nflverse_save <- function(data_frame,
   if ("csv.gz" %in% ft) data.table::fwrite(data_frame, file.path(temp_dir, paste0(file_name, ".csv.gz")))
   if ("parquet" %in% ft) {
     d <- arrow::as_arrow_table(data_frame)
-    d$metadata$nflverse_type <- d$metadata$r$attributes$nflverse_type
-    d$metadata$nflverse_timestamp <- d$metadata$r$attributes$nflverse_timestamp
+    attrs <- d$metadata$r$attributes
+    d$metadata$nflverse_type <- attrs$nflverse_type
+    d$metadata$nflverse_timestamp <- attrs$nflverse_timestamp
+    # package versions, e.g. nflfastR_version, as plain strings so that they can
+    # be read outside of R
+    for (v in grep("_version$", names(attrs), value = TRUE)) {
+      d$metadata[[paste0("nflverse_", v)]] <- as.character(attrs[[v]])
+    }
     arrow::write_parquet(d, file.path(temp_dir, paste0(file_name, ".parquet")))
   }
 
