@@ -97,6 +97,11 @@ nflverse_save <- function(data_frame,
     d <- arrow::as_arrow_table(data_frame)
     d$metadata$nflverse_type <- d$metadata$r$attributes$nflverse_type
     d$metadata$nflverse_timestamp <- d$metadata$r$attributes$nflverse_timestamp
+    # Python can't read R attributes, so write package versions as plain strings, too.
+    # nflreadpy.get_metadata() returns all entries starting with "nflverse_"
+    for (v in grep("_version$", names(attributes(data_frame)), value = TRUE)) {
+      d$metadata[[paste0("nflverse_", v)]] <- as.character(attr(data_frame, v, exact = TRUE))
+    }
     arrow::write_parquet(d, file.path(temp_dir, paste0(file_name, ".parquet")))
   }
 
